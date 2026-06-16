@@ -13,7 +13,7 @@ import {
   Alert
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import axios from 'axios';
+import api from '../src/services/api';
 
 
 const { width } = Dimensions.get('window');
@@ -32,7 +32,7 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/login', {
+      const response = await api.post('/auth/login', {
         email,
         password,
       });
@@ -41,11 +41,21 @@ export default function LoginScreen() {
 
       if (Platform.OS === 'web') {
         localStorage.setItem('userToken', token);
+        localStorage.setItem('userEmail', user.email);
         localStorage.setItem('userRole', user.role);
+        localStorage.setItem('userId', user.id);
       }
 
       alert('Login successful!');
-      router.replace('/(tabs)/home'); 
+
+      if (user.role === 'admin') {
+        router.replace('/admin-panel');
+      } else if (user.role === 'worker') {
+        router.replace('/worker-profile');
+      } else {
+        router.replace('/customer-profile');
+      }
+      
     } catch (error: any) {
       alert(error.response?.data?.message || 'Login failed! Please try again.');
     } finally {
